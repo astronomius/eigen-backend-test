@@ -1,0 +1,10 @@
+node_modules
+dist
+postgres_data
+.git
+.gitignore
+*.md
+docker-compose.yml
+Dockerfile
+.dockerignore
+drizzle/migrations
