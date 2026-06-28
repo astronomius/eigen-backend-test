@@ -26,7 +26,9 @@ COPY --from=build /usr/src/app/dist dist
 COPY --from=build /usr/src/app/package.json .
 COPY --from=build /usr/src/app/drizzle drizzle
 COPY --from=build /usr/src/app/drizzle.config.ts .
-COPY --from=build /usr/src/app/src/db src/db
+COPY --from=build /usr/src/app/src src
+COPY --from=build /usr/src/app/tsconfig.json tsconfig.json
+
 
 # Use non-root user for security
 USER bun

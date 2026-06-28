@@ -16,6 +16,14 @@ services:
       timeout: 5s
       retries: 5
 
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      - '6379:6379'
+    volumes:
+      - redis_data:/data
+
   app:
     build:
       context: .
@@ -24,11 +32,15 @@ services:
       - '3000:3000'
     environment:
       DATABASE_URL: postgresql://eigen_user:eigen_password@db:5432/eigen_library_db
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: supersecret
       NODE_ENV: production
       PORT: 3000
     depends_on:
       db:
         condition: service_healthy
+      redis:
+        condition: service_started
 
   adminer:
     image: adminer
@@ -38,3 +50,4 @@ services:
 
 volumes:
   postgres_data:
+  redis_data:
