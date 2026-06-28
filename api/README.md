@@ -106,6 +106,36 @@ When the application is running, the interactive Swagger documentation is availa
 
 [http://localhost:3000/api](http://localhost:3000/api)
 
+## Manual Testing (cURL)
+
+You can test the core business use cases using the following `cURL` commands:
+
+### 1. Check all Members
+```bash
+curl -X GET http://localhost:3000/member
+```
+
+### 2. Check all Books
+```bash
+curl -X GET http://localhost:3000/book
+```
+
+### 3. Borrow a Book
+```bash
+curl -X POST http://localhost:3000/book/borrow \
+  -H "Content-Type: application/json" \
+  -d '{"memberCode": "M001", "bookCode": "JK-45"}'
+```
+
+### 4. Return a Book
+```bash
+curl -X POST http://localhost:3000/book/return \
+  -H "Content-Type: application/json" \
+  -d '{"memberCode": "M001", "bookCode": "JK-45"}'
+```
+
+---
+
 ## Unit Testing
 
 Run Jest unit tests covering controllers and services:
