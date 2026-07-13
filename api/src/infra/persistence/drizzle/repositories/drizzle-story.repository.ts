@@ -58,7 +58,11 @@ export class DrizzleStoryRepository implements IStoryRepository {
   }
 
   async findById(id: string): Promise<Story | null> {
-    const rows = await this.db.db.select().from(stories).where(eq(stories.id, id)).limit(1);
+    const rows = await this.db.db
+      .select()
+      .from(stories)
+      .where(eq(stories.id, id))
+      .limit(1);
     if (rows.length === 0) return null;
 
     // Get genres
@@ -159,8 +163,9 @@ export class DrizzleStoryRepository implements IStoryRepository {
       genresByStoryId[sg.storyId].push(sg.slug);
     }
 
-    const storiesMapped = storyRows.map((row) =>
-      StoryMapper.toDomain(row, genresByStoryId[row.id] || []) as Story,
+    const storiesMapped = storyRows.map(
+      (row) =>
+        StoryMapper.toDomain(row, genresByStoryId[row.id] || []) as Story,
     );
 
     return {
@@ -171,7 +176,10 @@ export class DrizzleStoryRepository implements IStoryRepository {
 
   async findGenresBySlugs(slugs: string[]): Promise<Genre[]> {
     if (slugs.length === 0) return [];
-    const rows = await this.db.db.select().from(genres).where(inArray(genres.slug, slugs));
+    const rows = await this.db.db
+      .select()
+      .from(genres)
+      .where(inArray(genres.slug, slugs));
     return rows.map((r) => new Genre(r.id, r.name, r.slug));
   }
 

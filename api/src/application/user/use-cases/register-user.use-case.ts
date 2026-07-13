@@ -28,7 +28,9 @@ export class RegisterUserUseCase {
       throw new Error('Email is already registered');
     }
 
-    const existingUsername = await this.userRepository.findByUsername(dto.username);
+    const existingUsername = await this.userRepository.findByUsername(
+      dto.username,
+    );
     if (existingUsername) {
       throw new Error('Username is already taken');
     }

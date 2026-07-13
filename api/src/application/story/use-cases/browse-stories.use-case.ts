@@ -16,9 +16,7 @@ export interface BrowseStoriesResult {
 }
 
 export class BrowseStoriesUseCase {
-  constructor(
-    private readonly storyRepository: IStoryRepository,
-  ) {}
+  constructor(private readonly storyRepository: IStoryRepository) {}
 
   async execute(input: BrowseStoriesInput): Promise<BrowseStoriesResult> {
     const limit = input.limit && input.limit > 0 ? input.limit : 10;

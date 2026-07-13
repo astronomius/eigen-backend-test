@@ -22,7 +22,10 @@ export class RefreshTokenUseCase {
       throw new Error('User ID and refresh token are required');
     }
 
-    const isValid = await this.tokenService.validateRefreshToken(input.userId, input.refreshToken);
+    const isValid = await this.tokenService.validateRefreshToken(
+      input.userId,
+      input.refreshToken,
+    );
     if (!isValid) {
       throw new Error('Invalid or expired refresh token');
     }
@@ -33,10 +36,16 @@ export class RefreshTokenUseCase {
     }
 
     // Token rotation: invalidate old one
-    await this.tokenService.invalidateRefreshToken(input.userId, input.refreshToken);
+    await this.tokenService.invalidateRefreshToken(
+      input.userId,
+      input.refreshToken,
+    );
 
     // Generate new pair
-    const newAccessToken = await this.tokenService.generateAccessToken(user.id, user.role);
+    const newAccessToken = await this.tokenService.generateAccessToken(
+      user.id,
+      user.role,
+    );
     const newRefreshToken = await this.tokenService.generateRefreshToken();
 
     // Save new token

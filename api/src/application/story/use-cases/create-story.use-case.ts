@@ -1,5 +1,6 @@
 import { IStoryRepository } from '../ports/story.repository.interface';
 import { IUserRepository } from '../../user/ports/user.repository.interface';
+import { ISearchService } from '../ports/story-search.interface';
 import { Story } from '@domain/story/story.entity';
 import { randomUUID } from 'crypto';
 
@@ -17,6 +18,7 @@ export class CreateStoryUseCase {
   constructor(
     private readonly storyRepository: IStoryRepository,
     private readonly userRepository: IUserRepository,
+    private readonly searchService: ISearchService,
   ) {}
 
   async execute(input: CreateStoryInput): Promise<Story> {
@@ -31,11 +33,13 @@ export class CreateStoryUseCase {
 
     let genreSlugs: string[] = [];
     if (input.genres && input.genres.length > 0) {
-      const dbGenres = await this.storyRepository.findGenresBySlugs(input.genres);
+      const dbGenres = await this.storyRepository.findGenresBySlugs(
+        input.genres,
+      );
       if (dbGenres.length !== input.genres.length) {
         throw new Error('One or more invalid genres specified');
       }
-      genreSlugs = dbGenres.map(g => g.slug);
+      genreSlugs = dbGenres.map((g) => g.slug);
     }
 
     const storyId = randomUUID();
@@ -55,6 +59,9 @@ export class CreateStoryUseCase {
       genreSlugs,
     );
 
-    return this.storyRepository.save(story);
+    const savedStory = await this.storyRepository.save(story);
+    await this.searchService.indexStory(savedStory);
+    return savedStory;
   }
 }
+

@@ -8,10 +8,12 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
   public db: PostgresJsDatabase<typeof schema>;
   private sql: postgres.Sql;
 
-  constructor() { }
+  constructor() {}
 
   async onModuleInit() {
-    const connectionString = process.env.DATABASE_URL || 'postgresql://eigen_user:eigen_password@localhost:5432/eigen_library_db';
+    const connectionString =
+      process.env.DATABASE_URL ||
+      'postgresql://eigen_user:eigen_password@localhost:5432/eigen_library_db';
     this.sql = postgres(connectionString);
     this.db = drizzle(this.sql, { schema });
   }

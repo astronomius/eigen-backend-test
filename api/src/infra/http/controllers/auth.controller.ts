@@ -1,11 +1,29 @@
-import { Controller, Post, Body, UseGuards, Req, HttpCode, HttpStatus, ConflictException, UnauthorizedException, BadRequestException } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  Req,
+  HttpCode,
+  HttpStatus,
+  ConflictException,
+  UnauthorizedException,
+  BadRequestException,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { RegisterUserUseCase } from '@application/user/use-cases/register-user.use-case';
 import { LoginUseCase } from '@application/user/use-cases/login.use-case';
 import { RefreshTokenUseCase } from '@application/user/use-cases/refresh-token.use-case';
 import { LogoutUseCase } from '@application/user/use-cases/logout.use-case';
 import { RegisterUserDto, LoginDto, RefreshTokenDto } from '../dto/auth.dto';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
+import { RateLimit } from '../../security/rate-limit.decorator';
+
 
 @ApiTags('Authentication')
 @Controller('auth')
@@ -18,6 +36,7 @@ export class AuthController {
   ) {}
 
   @Post('register')
+  @RateLimit({ tier: 'AUTH' })
   @ApiOperation({ summary: 'Register a new user account' })
   @ApiResponse({ status: 201, description: 'User successfully registered' })
   @ApiResponse({ status: 409, description: 'Username or email already exists' })
@@ -35,7 +54,10 @@ export class AuthController {
         createdAt: user.createdAt,
       };
     } catch (error: any) {
-      if (error.message.includes('already registered') || error.message.includes('already taken')) {
+      if (
+        error.message.includes('already registered') ||
+        error.message.includes('already taken')
+      ) {
         throw new ConflictException(error.message);
       }
       throw new BadRequestException(error.message);
@@ -43,6 +65,7 @@ export class AuthController {
   }
 
   @Post('login')
+  @RateLimit({ tier: 'AUTH' })
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'Log in with email and password' })
   @ApiResponse({ status: 200, description: 'Login successful' })
@@ -90,7 +113,9 @@ export class AuthController {
   async logout(@Req() req: any, @Body('refreshToken') refreshToken: string) {
     try {
       if (!refreshToken) {
-        throw new BadRequestException('Refresh token is required in the request body');
+        throw new BadRequestException(
+          'Refresh token is required in the request body',
+        );
       }
       await this.logoutUseCase.execute({
         userId: req.user.id,

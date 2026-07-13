@@ -32,19 +32,31 @@ export class DrizzleUserRepository implements IUserRepository {
   }
 
   async findById(id: string): Promise<User | null> {
-    const rows = await this.db.db.select().from(users).where(eq(users.id, id)).limit(1);
+    const rows = await this.db.db
+      .select()
+      .from(users)
+      .where(eq(users.id, id))
+      .limit(1);
     if (rows.length === 0) return null;
     return UserMapper.toDomain(rows[0]);
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    const rows = await this.db.db.select().from(users).where(eq(users.email, email)).limit(1);
+    const rows = await this.db.db
+      .select()
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
     if (rows.length === 0) return null;
     return UserMapper.toDomain(rows[0]);
   }
 
   async findByUsername(username: string): Promise<User | null> {
-    const rows = await this.db.db.select().from(users).where(eq(users.username, username)).limit(1);
+    const rows = await this.db.db
+      .select()
+      .from(users)
+      .where(eq(users.username, username))
+      .limit(1);
     if (rows.length === 0) return null;
     return UserMapper.toDomain(rows[0]);
   }
@@ -63,19 +75,31 @@ export class DrizzleUserRepository implements IUserRepository {
   async deleteFollow(followerId: string, followingId: string): Promise<void> {
     await this.db.db
       .delete(follows)
-      .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)));
+      .where(
+        and(
+          eq(follows.followerId, followerId),
+          eq(follows.followingId, followingId),
+        ),
+      );
   }
 
   async isFollowing(followerId: string, followingId: string): Promise<boolean> {
     const rows = await this.db.db
       .select()
       .from(follows)
-      .where(and(eq(follows.followerId, followerId), eq(follows.followingId, followingId)))
+      .where(
+        and(
+          eq(follows.followerId, followerId),
+          eq(follows.followingId, followingId),
+        ),
+      )
       .limit(1);
     return rows.length > 0;
   }
 
-  async getFollowCounts(userId: string): Promise<{ followers: number; following: number }> {
+  async getFollowCounts(
+    userId: string,
+  ): Promise<{ followers: number; following: number }> {
     const followersResult = await this.db.db
       .select({ count: sql<number>`count(*)` })
       .from(follows)
@@ -91,4 +115,13 @@ export class DrizzleUserRepository implements IUserRepository {
       following: Number(followingResult[0]?.count || 0),
     };
   }
+
+  async getFollowerIds(userId: string): Promise<string[]> {
+    const rows = await this.db.db
+      .select({ followerId: follows.followerId })
+      .from(follows)
+      .where(eq(follows.followingId, userId));
+    return rows.map((r) => r.followerId);
+  }
 }
+

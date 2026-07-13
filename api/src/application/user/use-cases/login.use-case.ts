@@ -31,12 +31,18 @@ export class LoginUseCase {
       throw new Error('Invalid email or password');
     }
 
-    const isPasswordValid = await this.hashService.compare(input.password, user.passwordHash);
+    const isPasswordValid = await this.hashService.compare(
+      input.password,
+      user.passwordHash,
+    );
     if (!isPasswordValid) {
       throw new Error('Invalid email or password');
     }
 
-    const accessToken = await this.tokenService.generateAccessToken(user.id, user.role);
+    const accessToken = await this.tokenService.generateAccessToken(
+      user.id,
+      user.role,
+    );
     const refreshToken = await this.tokenService.generateRefreshToken();
 
     await this.tokenService.saveRefreshToken(user.id, refreshToken);

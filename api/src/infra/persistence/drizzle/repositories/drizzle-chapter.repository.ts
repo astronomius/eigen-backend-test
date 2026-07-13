@@ -42,14 +42,20 @@ export class DrizzleChapterRepository implements IChapterRepository {
     return ChapterMapper.toDomain(rows[0]);
   }
 
-  async findManyByStoryId(storyId: string, includeDrafts: boolean): Promise<Chapter[]> {
-    let query = this.db.db
+  async findManyByStoryId(
+    storyId: string,
+    includeDrafts: boolean,
+  ): Promise<Chapter[]> {
+    const query = this.db.db
       .select()
       .from(chapters)
       .where(
         includeDrafts
           ? eq(chapters.storyId, storyId)
-          : and(eq(chapters.storyId, storyId), eq(chapters.status, 'PUBLISHED'))
+          : and(
+              eq(chapters.storyId, storyId),
+              eq(chapters.status, 'PUBLISHED'),
+            ),
       )
       .orderBy(chapters.orderIndex);
 

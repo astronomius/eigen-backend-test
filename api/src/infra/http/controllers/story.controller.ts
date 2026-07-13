@@ -1,7 +1,32 @@
-import { Controller, Get, Post, Patch, Delete, Param, Body, UseGuards, Req, Query, HttpCode, HttpStatus, NotFoundException, ForbiddenException, BadRequestException } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
-import * as jwt from 'jsonwebtoken';
+import {
+  Controller,
+  Get,
+  Post,
+  Patch,
+  Delete,
+  Param,
+  Body,
+  UseGuards,
+  Req,
+  Query,
+  HttpCode,
+  HttpStatus,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+  Inject,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
+import type { ISearchService } from '@application/story/ports/story-search.interface';
+import type { ITokenService } from '@application/common/ports/token-service.interface';
 import { CreateStoryUseCase } from '@application/story/use-cases/create-story.use-case';
+
+
 import { UpdateStoryUseCase } from '@application/story/use-cases/update-story.use-case';
 import { DeleteStoryUseCase } from '@application/story/use-cases/delete-story.use-case';
 import { BrowseStoriesUseCase } from '@application/story/use-cases/browse-stories.use-case';
@@ -10,7 +35,13 @@ import { AddChapterUseCase } from '@application/story/use-cases/add-chapter.use-
 import { EditChapterUseCase } from '@application/story/use-cases/edit-chapter.use-case';
 import { PublishChapterUseCase } from '@application/story/use-cases/publish-chapter.use-case';
 import { ReadChapterUseCase } from '@application/story/use-cases/read-chapter.use-case';
-import { CreateStoryDto, UpdateStoryDto, AddChapterDto, EditChapterDto, BrowseStoriesFiltersDto } from '../dto/story.dto';
+import {
+  CreateStoryDto,
+  UpdateStoryDto,
+  AddChapterDto,
+  EditChapterDto,
+  BrowseStoriesFiltersDto,
+} from '../dto/story.dto';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { RolesGuard } from '../guards/roles.guard';
 import { Roles } from '../guards/roles.decorator';
@@ -28,16 +59,19 @@ export class StoryController {
     private readonly editChapterUseCase: EditChapterUseCase,
     private readonly publishChapterUseCase: PublishChapterUseCase,
     private readonly readChapterUseCase: ReadChapterUseCase,
+    @Inject('ISearchService')
+    private readonly searchService: ISearchService,
+    @Inject('ITokenService')
+    private readonly tokenService: ITokenService,
   ) {}
 
-  private getOptionalUserId(req: any): string | null {
+  private async getOptionalUserId(req: any): Promise<string | null> {
     const authHeader = req.headers['authorization'];
     if (!authHeader) return null;
     const parts = authHeader.split(' ');
     if (parts.length !== 2 || parts[0] !== 'Bearer') return null;
     try {
-      const secret = process.env.JWT_SECRET || 'supersecret';
-      const decoded = jwt.verify(parts[1], secret) as any;
+      const decoded = await this.tokenService.verifyAccessToken(parts[1]);
       return decoded.sub || null;
     } catch {
       return null;
@@ -68,13 +102,19 @@ export class StoryController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update story metadata and/or status' })
   @ApiResponse({ status: 200, description: 'Story updated successfully' })
-  async updateStory(@Req() req: any, @Param('id') id: string, @Body() dto: UpdateStoryDto) {
+  async updateStory(
+    @Req() req: any,
+    @Param('id') id: string,
+    @Body() dto: UpdateStoryDto,
+  ) {
     try {
       const story = await this.updateStoryUseCase.execute(req.user.id, id, dto);
       return story;
     } catch (error: any) {
-      if (error.message.includes('not found')) throw new NotFoundException(error.message);
-      if (error.message.includes('own this story')) throw new ForbiddenException(error.message);
+      if (error.message.includes('not found'))
+        throw new NotFoundException(error.message);
+      if (error.message.includes('own this story'))
+        throw new ForbiddenException(error.message);
       throw new BadRequestException(error.message);
     }
   }
@@ -90,8 +130,10 @@ export class StoryController {
       await this.deleteStoryUseCase.execute(req.user.id, req.user.role, id);
       return { message: 'Story deleted successfully' };
     } catch (error: any) {
-      if (error.message.includes('not found')) throw new NotFoundException(error.message);
-      if (error.message.includes('delete this story')) throw new ForbiddenException(error.message);
+      if (error.message.includes('not found'))
+        throw new NotFoundException(error.message);
+      if (error.message.includes('delete this story'))
+        throw new ForbiddenException(error.message);
       throw new BadRequestException(error.message);
     }
   }
@@ -103,12 +145,56 @@ export class StoryController {
     return await this.browseStoriesUseCase.execute(filters);
   }
 
+  @Get('search')
+  @ApiOperation({ summary: 'Search stories' })
+  @ApiResponse({ status: 200, description: 'Search results returned' })
+  async searchStories(
+    @Req() req: any,
+    @Query('q') query?: string,
+    @Query('genre') genre?: string | string[],
+    @Query('page') page?: string,
+    @Query('limit') limit?: string,
+  ) {
+    if (!query || query.trim() === '') {
+      const pageNum = Number(page) || 1;
+      const limitNum = Number(limit) || 10;
+      return await this.browseStoriesUseCase.execute({
+        page: pageNum,
+        limit: limitNum,
+        genreSlug: typeof genre === 'string' ? genre : undefined,
+      });
+    }
+
+    const userId = await this.getOptionalUserId(req);
+    const pageNum = Number(page) || 1;
+    const limitNum = Number(limit) || 10;
+    const offset = (pageNum - 1) * limitNum;
+
+    const { hits, total } = await this.searchService.searchStories(
+      query,
+      {
+        genre,
+        currentUserId: userId,
+      },
+      limitNum,
+      offset,
+    );
+
+    return {
+      stories: hits,
+      total,
+      page: pageNum,
+      limit: limitNum,
+    };
+  }
+
   @Get(':id')
+
   @ApiOperation({ summary: 'Get story details and chapter list' })
   @ApiResponse({ status: 200, description: 'Story details found' })
   async getStoryDetail(@Req() req: any, @Param('id') id: string) {
     try {
-      const userId = this.getOptionalUserId(req);
+      const userId = await this.getOptionalUserId(req);
       return await this.getStoryDetailUseCase.execute(userId, id);
     } catch (error: any) {
       throw new NotFoundException(error.message);
@@ -121,13 +207,23 @@ export class StoryController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Add a new chapter to a story' })
   @ApiResponse({ status: 201, description: 'Chapter added successfully' })
-  async addChapter(@Req() req: any, @Param('id') storyId: string, @Body() dto: AddChapterDto) {
+  async addChapter(
+    @Req() req: any,
+    @Param('id') storyId: string,
+    @Body() dto: AddChapterDto,
+  ) {
     try {
-      const chapter = await this.addChapterUseCase.execute(req.user.id, storyId, dto);
+      const chapter = await this.addChapterUseCase.execute(
+        req.user.id,
+        storyId,
+        dto,
+      );
       return chapter;
     } catch (error: any) {
-      if (error.message.includes('not found')) throw new NotFoundException(error.message);
-      if (error.message.includes('own this story')) throw new ForbiddenException(error.message);
+      if (error.message.includes('not found'))
+        throw new NotFoundException(error.message);
+      if (error.message.includes('own this story'))
+        throw new ForbiddenException(error.message);
       throw new BadRequestException(error.message);
     }
   }
@@ -145,11 +241,18 @@ export class StoryController {
     @Body() dto: EditChapterDto,
   ) {
     try {
-      const chapter = await this.editChapterUseCase.execute(req.user.id, storyId, chapterId, dto);
+      const chapter = await this.editChapterUseCase.execute(
+        req.user.id,
+        storyId,
+        chapterId,
+        dto,
+      );
       return chapter;
     } catch (error: any) {
-      if (error.message.includes('not found')) throw new NotFoundException(error.message);
-      if (error.message.includes('own this story')) throw new ForbiddenException(error.message);
+      if (error.message.includes('not found'))
+        throw new NotFoundException(error.message);
+      if (error.message.includes('own this story'))
+        throw new ForbiddenException(error.message);
       throw new BadRequestException(error.message);
     }
   }
@@ -167,11 +270,17 @@ export class StoryController {
     @Param('chapterId') chapterId: string,
   ) {
     try {
-      const chapter = await this.publishChapterUseCase.execute(req.user.id, storyId, chapterId);
+      const chapter = await this.publishChapterUseCase.execute(
+        req.user.id,
+        storyId,
+        chapterId,
+      );
       return chapter;
     } catch (error: any) {
-      if (error.message.includes('not found')) throw new NotFoundException(error.message);
-      if (error.message.includes('own this story')) throw new ForbiddenException(error.message);
+      if (error.message.includes('not found'))
+        throw new NotFoundException(error.message);
+      if (error.message.includes('own this story'))
+        throw new ForbiddenException(error.message);
       throw new BadRequestException(error.message);
     }
   }
@@ -185,12 +294,18 @@ export class StoryController {
     @Param('chapterId') chapterId: string,
   ) {
     try {
-      const userId = this.getOptionalUserId(req);
-      const chapter = await this.readChapterUseCase.execute(userId, storyId, chapterId);
+      const userId = await this.getOptionalUserId(req);
+      const chapter = await this.readChapterUseCase.execute(
+        userId,
+        storyId,
+        chapterId,
+      );
       return chapter;
     } catch (error: any) {
-      if (error.message.includes('not found')) throw new NotFoundException(error.message);
-      if (error.message.includes('access to this draft')) throw new ForbiddenException(error.message);
+      if (error.message.includes('not found'))
+        throw new NotFoundException(error.message);
+      if (error.message.includes('access to this draft'))
+        throw new ForbiddenException(error.message);
       throw new BadRequestException(error.message);
     }
   }

@@ -17,11 +17,19 @@ export class User {
     this.validateUsername(username);
   }
 
-  public updateProfile(data: { displayName?: string | null; bio?: string | null; avatarUrl?: string | null }): void {
+  public updateProfile(data: {
+    displayName?: string | null;
+    bio?: string | null;
+    avatarUrl?: string | null;
+  }): void {
     if (data.displayName !== undefined) this.displayName = data.displayName;
     if (data.bio !== undefined) this.bio = data.bio;
     if (data.avatarUrl !== undefined) {
-      if (data.avatarUrl && !data.avatarUrl.startsWith('http://') && !data.avatarUrl.startsWith('https://')) {
+      if (
+        data.avatarUrl &&
+        !data.avatarUrl.startsWith('http://') &&
+        !data.avatarUrl.startsWith('https://')
+      ) {
         throw new Error('Invalid avatar URL format');
       }
       this.avatarUrl = data.avatarUrl;

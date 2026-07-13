@@ -1,4 +1,9 @@
-import { Injectable, Inject, forwardRef, OnModuleDestroy } from '@nestjs/common';
+import {
+  Injectable,
+  Inject,
+  forwardRef,
+  OnModuleDestroy,
+} from '@nestjs/common';
 import { ITokenService } from '@application/common/ports/token-service.interface';
 import type { IUserRepository } from '@application/user/ports/user.repository.interface';
 import * as jwt from 'jsonwebtoken';
@@ -6,16 +11,16 @@ import Redis from 'ioredis';
 import { randomUUID } from 'crypto';
 
 @Injectable()
-export class JwtTokenService implements ITokenService, OnModuleDestroy {
-  private readonly redis: Redis;
+export class JwtTokenService implements ITokenService {
   private readonly jwtSecret: string;
   private readonly refreshTtl = 7 * 24 * 60 * 60; // 7 days in seconds
 
   constructor(
     @Inject('IUserRepository')
     private readonly userRepository: IUserRepository,
+    @Inject('REDIS_CLIENT')
+    private readonly redis: Redis,
   ) {
-    this.redis = new Redis(process.env.REDIS_URL || 'redis://localhost:6379');
     this.jwtSecret = process.env.JWT_SECRET || 'supersecret';
   }
 
@@ -52,7 +57,9 @@ export class JwtTokenService implements ITokenService, OnModuleDestroy {
     await this.redis.del(key);
   }
 
-  async onModuleDestroy(): Promise<void> {
-    await this.redis.quit();
+  async verifyAccessToken(token: string): Promise<any> {
+    return jwt.verify(token, this.jwtSecret);
   }
 }
+
+

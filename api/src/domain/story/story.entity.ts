@@ -30,11 +30,13 @@ export class Story {
     genres?: string[];
   }): void {
     if (data.title !== undefined) {
-      if (!data.title || data.title.trim() === '') throw new Error('Story title must not be empty');
+      if (!data.title || data.title.trim() === '')
+        throw new Error('Story title must not be empty');
       this.title = data.title;
     }
     if (data.description !== undefined) {
-      if (!data.description || data.description.trim() === '') throw new Error('Story description must not be empty');
+      if (!data.description || data.description.trim() === '')
+        throw new Error('Story description must not be empty');
       this.description = data.description;
     }
     if (data.coverUrl !== undefined) this.coverUrl = data.coverUrl;

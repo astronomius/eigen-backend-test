@@ -1,5 +1,11 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsNotEmpty, IsOptional, IsString, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  MinLength,
+} from 'class-validator';
 
 export class RegisterUserDto {
   @ApiProperty({ description: 'Unique username', example: 'writer_jane' })
@@ -8,35 +14,53 @@ export class RegisterUserDto {
   @MinLength(3)
   username: string;
 
-  @ApiProperty({ description: 'Unique email address', example: 'jane@example.com' })
+  @ApiProperty({
+    description: 'Unique email address',
+    example: 'jane@example.com',
+  })
   @IsNotEmpty()
   @IsEmail()
   email: string;
 
-  @ApiProperty({ description: 'Password (min 8 characters)', example: 'password123' })
+  @ApiProperty({
+    description: 'Password (min 8 characters)',
+    example: 'password123',
+  })
   @IsNotEmpty()
   @IsString()
   @MinLength(8)
   password: string;
 
-  @ApiPropertyOptional({ description: 'Optional display name', example: 'Jane Doe' })
+  @ApiPropertyOptional({
+    description: 'Optional display name',
+    example: 'Jane Doe',
+  })
   @IsOptional()
   @IsString()
   displayName?: string;
 
-  @ApiPropertyOptional({ description: 'Optional short biography', example: 'I write serialized fiction.' })
+  @ApiPropertyOptional({
+    description: 'Optional short biography',
+    example: 'I write serialized fiction.',
+  })
   @IsOptional()
   @IsString()
   bio?: string;
 
-  @ApiPropertyOptional({ description: 'Optional avatar image URL', example: 'https://example.com/avatar.jpg' })
+  @ApiPropertyOptional({
+    description: 'Optional avatar image URL',
+    example: 'https://example.com/avatar.jpg',
+  })
   @IsOptional()
   @IsString()
   avatarUrl?: string;
 }
 
 export class LoginDto {
-  @ApiProperty({ description: 'Registered email address', example: 'jane@example.com' })
+  @ApiProperty({
+    description: 'Registered email address',
+    example: 'jane@example.com',
+  })
   @IsNotEmpty()
   @IsEmail()
   email: string;
@@ -53,7 +77,10 @@ export class RefreshTokenDto {
   @IsString()
   userId: string;
 
-  @ApiProperty({ description: 'UUID Refresh Token', example: 'uuid-string-here' })
+  @ApiProperty({
+    description: 'UUID Refresh Token',
+    example: 'uuid-string-here',
+  })
   @IsNotEmpty()
   @IsString()
   refreshToken: string;

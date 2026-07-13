@@ -1,9 +1,17 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NestFastifyApplication, FastifyAdapter } from '@nestjs/platform-fastify';
+import {
+  NestFastifyApplication,
+  FastifyAdapter,
+} from '@nestjs/platform-fastify';
 import request from 'supertest';
 import { AppModule } from './../src/app.module';
 import { DbService } from '../src/infra/persistence/drizzle/drizzle.service';
-import { users, stories, chapters, follows } from '../src/infra/persistence/drizzle/schema';
+import {
+  users,
+  stories,
+  chapters,
+  follows,
+} from '../src/infra/persistence/drizzle/schema';
 import { sql, eq } from 'drizzle-orm';
 
 describe('Serialized Fiction Backend E2E Tests', () => {
@@ -16,7 +24,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
     }).compile();
 
     app = moduleFixture.createNestApplication<NestFastifyApplication>(
-      new FastifyAdapter()
+      new FastifyAdapter(),
     );
     await app.init();
     await app.getHttpAdapter().getInstance().ready();
@@ -24,7 +32,9 @@ describe('Serialized Fiction Backend E2E Tests', () => {
     dbService = app.get<DbService>(DbService);
 
     // Clean database before starting E2E test runs
-    await dbService.db.execute(sql`TRUNCATE TABLE users, stories, chapters, follows, story_genres RESTART IDENTITY CASCADE;`);
+    await dbService.db.execute(
+      sql`TRUNCATE TABLE users, stories, chapters, follows, story_genres RESTART IDENTITY CASCADE;`,
+    );
 
     // Ensure seed genres exist
     const genres = [
@@ -39,7 +49,8 @@ describe('Serialized Fiction Backend E2E Tests', () => {
       { name: 'Adventure', slug: 'adventure' },
       { name: 'Humor', slug: 'humor' },
     ];
-    const genresTable = (require('../src/infra/persistence/drizzle/schema') as any).genres;
+    const genresTable =
+      require('../src/infra/persistence/drizzle/schema').genres;
     await dbService.db.insert(genresTable).values(genres).onConflictDoNothing();
   });
 
@@ -57,7 +68,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
       email: 'auth_flow@example.com',
       password: 'strongpassword123',
       displayName: 'Auth Flow User',
-      bio: 'E2E Testing user'
+      bio: 'E2E Testing user',
     };
 
     it('should register a new user successfully', async () => {
@@ -79,7 +90,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
         .send({
           username: 'another_user',
           email: userCredentials.email,
-          password: 'anotherpassword123'
+          password: 'anotherpassword123',
         })
         .expect(409);
     });
@@ -169,25 +180,55 @@ describe('Serialized Fiction Backend E2E Tests', () => {
 
     beforeAll(async () => {
       // 1. Register reader
-      const readerCreds = { username: 'reader_rbac', email: 'reader_rbac@example.com', password: 'password123' };
-      const readerReg = await request(app.getHttpServer()).post('/auth/register').send(readerCreds);
-      const readerLog = await request(app.getHttpServer()).post('/auth/login').send({ email: readerCreds.email, password: readerCreds.password });
+      const readerCreds = {
+        username: 'reader_rbac',
+        email: 'reader_rbac@example.com',
+        password: 'password123',
+      };
+      const readerReg = await request(app.getHttpServer())
+        .post('/auth/register')
+        .send(readerCreds);
+      const readerLog = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: readerCreds.email, password: readerCreds.password });
       readerToken = readerLog.body.accessToken;
 
       // 2. Register writer
-      const writerCreds = { username: 'writer_rbac', email: 'writer_rbac@example.com', password: 'password123' };
-      const writerReg = await request(app.getHttpServer()).post('/auth/register').send(writerCreds);
+      const writerCreds = {
+        username: 'writer_rbac',
+        email: 'writer_rbac@example.com',
+        password: 'password123',
+      };
+      const writerReg = await request(app.getHttpServer())
+        .post('/auth/register')
+        .send(writerCreds);
       writerId = writerReg.body.id;
-      await dbService.db.update(users).set({ role: 'WRITER' }).where(eq(users.id, writerId));
-      const writerLog = await request(app.getHttpServer()).post('/auth/login').send({ email: writerCreds.email, password: writerCreds.password });
+      await dbService.db
+        .update(users)
+        .set({ role: 'WRITER' })
+        .where(eq(users.id, writerId));
+      const writerLog = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: writerCreds.email, password: writerCreds.password });
       writerToken = writerLog.body.accessToken;
 
       // 3. Register admin
-      const adminCreds = { username: 'admin_rbac', email: 'admin_rbac@example.com', password: 'password123' };
-      const adminReg = await request(app.getHttpServer()).post('/auth/register').send(adminCreds);
+      const adminCreds = {
+        username: 'admin_rbac',
+        email: 'admin_rbac@example.com',
+        password: 'password123',
+      };
+      const adminReg = await request(app.getHttpServer())
+        .post('/auth/register')
+        .send(adminCreds);
       adminId = adminReg.body.id;
-      await dbService.db.update(users).set({ role: 'ADMIN' }).where(eq(users.id, adminId));
-      const adminLog = await request(app.getHttpServer()).post('/auth/login').send({ email: adminCreds.email, password: adminCreds.password });
+      await dbService.db
+        .update(users)
+        .set({ role: 'ADMIN' })
+        .where(eq(users.id, adminId));
+      const adminLog = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: adminCreds.email, password: adminCreds.password });
       adminToken = adminLog.body.accessToken;
     });
 
@@ -244,9 +285,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
         .expect(200);
 
       // Verify it is deleted
-      await request(app.getHttpServer())
-        .get(`/story/${storyId}`)
-        .expect(404);
+      await request(app.getHttpServer()).get(`/story/${storyId}`).expect(404);
     });
   });
 
@@ -258,16 +297,35 @@ describe('Serialized Fiction Backend E2E Tests', () => {
 
     beforeAll(async () => {
       // Register and prepare WRITER
-      const writerCreds = { username: 'writer_lifecycle', email: 'writer_lifecycle@example.com', password: 'password123' };
-      const writerReg = await request(app.getHttpServer()).post('/auth/register').send(writerCreds);
-      await dbService.db.update(users).set({ role: 'WRITER' }).where(eq(users.id, writerReg.body.id));
-      const writerLog = await request(app.getHttpServer()).post('/auth/login').send({ email: writerCreds.email, password: writerCreds.password });
+      const writerCreds = {
+        username: 'writer_lifecycle',
+        email: 'writer_lifecycle@example.com',
+        password: 'password123',
+      };
+      const writerReg = await request(app.getHttpServer())
+        .post('/auth/register')
+        .send(writerCreds);
+      await dbService.db
+        .update(users)
+        .set({ role: 'WRITER' })
+        .where(eq(users.id, writerReg.body.id));
+      const writerLog = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: writerCreds.email, password: writerCreds.password });
       writerToken = writerLog.body.accessToken;
 
       // Register READER
-      const readerCreds = { username: 'reader_lifecycle', email: 'reader_lifecycle@example.com', password: 'password123' };
-      await request(app.getHttpServer()).post('/auth/register').send(readerCreds);
-      const readerLog = await request(app.getHttpServer()).post('/auth/login').send({ email: readerCreds.email, password: readerCreds.password });
+      const readerCreds = {
+        username: 'reader_lifecycle',
+        email: 'reader_lifecycle@example.com',
+        password: 'password123',
+      };
+      await request(app.getHttpServer())
+        .post('/auth/register')
+        .send(readerCreds);
+      const readerLog = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: readerCreds.email, password: readerCreds.password });
       readerToken = readerLog.body.accessToken;
     });
 
@@ -288,9 +346,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
 
     it('should reject reading/getting draft story detail for public/non-owner', async () => {
       // Unauthenticated
-      await request(app.getHttpServer())
-        .get(`/story/${storyId}`)
-        .expect(404);
+      await request(app.getHttpServer()).get(`/story/${storyId}`).expect(404);
 
       // Authenticated reader
       await request(app.getHttpServer())
@@ -305,7 +361,8 @@ describe('Serialized Fiction Backend E2E Tests', () => {
         .set('Authorization', `Bearer ${writerToken}`)
         .send({
           title: 'Chapter 1: The New Beginning',
-          content: '<h1>Title</h1><p>The space voyager stepped onto the red planet.</p><span>It was cold.</span>',
+          content:
+            '<h1>Title</h1><p>The space voyager stepped onto the red planet.</p><span>It was cold.</span>',
         })
         .expect(201);
 
@@ -332,7 +389,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
         .patch(`/story/${storyId}`)
         .set('Authorization', `Bearer ${writerToken}`)
         .send({
-          status: 'ONGOING'
+          status: 'ONGOING',
         })
         .expect(200);
 
@@ -381,8 +438,14 @@ describe('Serialized Fiction Backend E2E Tests', () => {
 
     it('should track view counts on chapter reading', async () => {
       // Initial views (the previous test did 1 read)
-      const storyBefore = await dbService.db.select().from(stories).where(eq(stories.id, storyId));
-      const chapterBefore = await dbService.db.select().from(chapters).where(eq(chapters.id, chapterId));
+      const storyBefore = await dbService.db
+        .select()
+        .from(stories)
+        .where(eq(stories.id, storyId));
+      const chapterBefore = await dbService.db
+        .select()
+        .from(chapters)
+        .where(eq(chapters.id, chapterId));
 
       const initialStoryViews = storyBefore[0].viewCount;
       const initialChapterViews = chapterBefore[0].viewCount;
@@ -392,8 +455,14 @@ describe('Serialized Fiction Backend E2E Tests', () => {
         .get(`/story/${storyId}/chapter/${chapterId}`)
         .expect(200);
 
-      const storyAfter = await dbService.db.select().from(stories).where(eq(stories.id, storyId));
-      const chapterAfter = await dbService.db.select().from(chapters).where(eq(chapters.id, chapterId));
+      const storyAfter = await dbService.db
+        .select()
+        .from(stories)
+        .where(eq(stories.id, storyId));
+      const chapterAfter = await dbService.db
+        .select()
+        .from(chapters)
+        .where(eq(chapters.id, chapterId));
 
       expect(storyAfter[0].viewCount).toBe(initialStoryViews + 1);
       expect(chapterAfter[0].viewCount).toBe(initialChapterViews + 1);
@@ -407,15 +476,29 @@ describe('Serialized Fiction Backend E2E Tests', () => {
 
     beforeAll(async () => {
       // User A
-      const userACreds = { username: 'user_a', email: 'user_a@example.com', password: 'password123' };
-      const userAReg = await request(app.getHttpServer()).post('/auth/register').send(userACreds);
+      const userACreds = {
+        username: 'user_a',
+        email: 'user_a@example.com',
+        password: 'password123',
+      };
+      const userAReg = await request(app.getHttpServer())
+        .post('/auth/register')
+        .send(userACreds);
       userAId = userAReg.body.id;
-      const userALog = await request(app.getHttpServer()).post('/auth/login').send({ email: userACreds.email, password: userACreds.password });
+      const userALog = await request(app.getHttpServer())
+        .post('/auth/login')
+        .send({ email: userACreds.email, password: userACreds.password });
       userAToken = userALog.body.accessToken;
 
       // User B
-      const userBCreds = { username: 'user_b', email: 'user_b@example.com', password: 'password123' };
-      const userBReg = await request(app.getHttpServer()).post('/auth/register').send(userBCreds);
+      const userBCreds = {
+        username: 'user_b',
+        email: 'user_b@example.com',
+        password: 'password123',
+      };
+      const userBReg = await request(app.getHttpServer())
+        .post('/auth/register')
+        .send(userBCreds);
       userBId = userBReg.body.id;
     });
 

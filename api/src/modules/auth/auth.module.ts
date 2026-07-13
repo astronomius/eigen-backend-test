@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { AuthController } from '@infra/http/controllers/auth.controller';
 import { RegisterUserUseCase } from '@application/user/use-cases/register-user.use-case';
 import { LoginUseCase } from '@application/user/use-cases/login.use-case';
@@ -12,7 +12,7 @@ import { IHashService } from '@application/common/ports/hash-service.interface';
 import { ITokenService } from '@application/common/ports/token-service.interface';
 
 @Module({
-  imports: [UserModule],
+  imports: [forwardRef(() => UserModule)],
   controllers: [AuthController],
   providers: [
     {
@@ -31,8 +31,11 @@ import { ITokenService } from '@application/common/ports/token-service.interface
     },
     {
       provide: LoginUseCase,
-      useFactory: (userRepo: IUserRepository, hashService: IHashService, tokenService: ITokenService) =>
-        new LoginUseCase(userRepo, hashService, tokenService),
+      useFactory: (
+        userRepo: IUserRepository,
+        hashService: IHashService,
+        tokenService: ITokenService,
+      ) => new LoginUseCase(userRepo, hashService, tokenService),
       inject: ['IUserRepository', 'IHashService', 'ITokenService'],
     },
     {
@@ -48,5 +51,7 @@ import { ITokenService } from '@application/common/ports/token-service.interface
       inject: ['ITokenService'],
     },
   ],
+  exports: ['ITokenService'],
 })
-export class AuthModule { }
+export class AuthModule {}
+

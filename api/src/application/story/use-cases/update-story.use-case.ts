@@ -1,5 +1,7 @@
 import { IStoryRepository } from '../ports/story.repository.interface';
 import { Story, StoryStatus } from '@domain/story/story.entity';
+import { ISearchService } from '../ports/story-search.interface';
+import { ICacheService } from '../../common/ports/cache.interface';
 
 export interface UpdateStoryInput {
   title?: string;
@@ -14,9 +16,15 @@ export interface UpdateStoryInput {
 export class UpdateStoryUseCase {
   constructor(
     private readonly storyRepository: IStoryRepository,
+    private readonly searchService: ISearchService,
+    private readonly cacheService: ICacheService,
   ) {}
 
-  async execute(userId: string, storyId: string, input: UpdateStoryInput): Promise<Story> {
+  async execute(
+    userId: string,
+    storyId: string,
+    input: UpdateStoryInput,
+  ): Promise<Story> {
     const story = await this.storyRepository.findById(storyId);
     if (!story) {
       throw new Error('Story not found');
@@ -29,11 +37,13 @@ export class UpdateStoryUseCase {
     let genreSlugs: string[] | undefined;
     if (input.genres !== undefined) {
       if (input.genres.length > 0) {
-        const dbGenres = await this.storyRepository.findGenresBySlugs(input.genres);
+        const dbGenres = await this.storyRepository.findGenresBySlugs(
+          input.genres,
+        );
         if (dbGenres.length !== input.genres.length) {
           throw new Error('One or more invalid genres specified');
         }
-        genreSlugs = dbGenres.map(g => g.slug);
+        genreSlugs = dbGenres.map((g) => g.slug);
       } else {
         genreSlugs = [];
       }
@@ -52,6 +62,15 @@ export class UpdateStoryUseCase {
       story.transitionStatus(input.status);
     }
 
-    return this.storyRepository.save(story);
+    const savedStory = await this.storyRepository.save(story);
+    
+    // Sync to search index
+    await this.searchService.updateStory(savedStory);
+
+    // Evict story detail cache
+    await this.cacheService.del(`story:detail:${storyId}`);
+
+    return savedStory;
   }
 }
+

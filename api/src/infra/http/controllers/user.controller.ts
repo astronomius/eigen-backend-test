@@ -1,5 +1,21 @@
-import { Controller, Get, Patch, Post, Param, Body, UseGuards, Req, NotFoundException, BadRequestException } from '@nestjs/common';
-import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import {
+  Controller,
+  Get,
+  Patch,
+  Post,
+  Param,
+  Body,
+  UseGuards,
+  Req,
+  NotFoundException,
+  BadRequestException,
+} from '@nestjs/common';
+import {
+  ApiTags,
+  ApiOperation,
+  ApiResponse,
+  ApiBearerAuth,
+} from '@nestjs/swagger';
 import { GetProfileUseCase } from '@application/user/use-cases/get-profile.use-case';
 import { UpdateProfileUseCase } from '@application/user/use-cases/update-profile.use-case';
 import { ToggleFollowUseCase } from '@application/user/use-cases/toggle-follow.use-case';
@@ -16,7 +32,7 @@ export class UserController {
   ) {}
 
   @Get(':id')
-  @ApiOperation({ summary: 'Get a user\'s public profile and follow counts' })
+  @ApiOperation({ summary: "Get a user's public profile and follow counts" })
   @ApiResponse({ status: 200, description: 'Profile found' })
   @ApiResponse({ status: 404, description: 'User not found' })
   async getProfile(@Param('id') id: string) {
@@ -66,7 +82,10 @@ export class UserController {
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Toggle follow/unfollow a user' })
   @ApiResponse({ status: 200, description: 'Follow status toggled' })
-  @ApiResponse({ status: 400, description: 'Cannot follow yourself or invalid user' })
+  @ApiResponse({
+    status: 400,
+    description: 'Cannot follow yourself or invalid user',
+  })
   async toggleFollow(@Req() req: any, @Param('id') followingId: string) {
     try {
       return await this.toggleFollowUseCase.execute(req.user.id, followingId);
