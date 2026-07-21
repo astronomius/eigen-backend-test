@@ -3,7 +3,9 @@ import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import postgres from 'postgres';
 import * as schema from './schema';
 
-const connectionString = process.env.DATABASE_URL || 'postgresql://eigen_user:eigen_password@localhost:5432/eigen_library_db';
+const connectionString =
+  process.env.DATABASE_URL ||
+  'postgresql://eigen_user:eigen_password@localhost:5432/eigen_library_db';
 
 const sql = postgres(connectionString, { max: 1 });
 const db = drizzle(sql, { schema });

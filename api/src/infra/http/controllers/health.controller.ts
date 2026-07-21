@@ -9,15 +9,23 @@ export class HealthController {
   constructor(private readonly dbService: DbService) {}
 
   @Get('live')
-  @ApiOperation({ summary: 'Liveness probe to check if the application is running' })
+  @ApiOperation({
+    summary: 'Liveness probe to check if the application is running',
+  })
   @ApiResponse({ status: 200, description: 'Application is alive.' })
   live() {
     return { status: 'UP' };
   }
 
   @Get('ready')
-  @ApiOperation({ summary: 'Readiness probe to check if the application dependencies are healthy' })
-  @ApiResponse({ status: 200, description: 'Application and database are ready.' })
+  @ApiOperation({
+    summary:
+      'Readiness probe to check if the application dependencies are healthy',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Application and database are ready.',
+  })
   @ApiResponse({ status: 503, description: 'Database is unhealthy.' })
   async ready() {
     try {

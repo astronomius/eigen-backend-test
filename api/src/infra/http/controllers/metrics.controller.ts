@@ -13,7 +13,10 @@ export class MetricsController {
 
   @Get()
   @ApiOperation({ summary: 'Prometheus metrics endpoint' })
-  @ApiResponse({ status: 200, description: 'Return Prometheus metrics format.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Return Prometheus metrics format.',
+  })
   @Header('Content-Type', client.register.contentType)
   async getMetrics(): Promise<string> {
     return client.register.metrics();
