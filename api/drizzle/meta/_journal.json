@@ -15,6 +15,13 @@
       "when": 1782726189281,
       "tag": "0001_useful_carmella_unuscione",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1785170665183,
+      "tag": "0002_windy_nekra",
+      "breakpoints": true
     }
   ]
 }

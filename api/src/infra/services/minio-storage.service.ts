@@ -1,9 +1,9 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit, OnModuleDestroy } from '@nestjs/common';
 import { S3Client, PutObjectCommand, HeadBucketCommand, CreateBucketCommand, PutBucketPolicyCommand } from '@aws-sdk/client-s3';
 import { IStorageService } from '@application/common/ports/storage.interface';
 
 @Injectable()
-export class MinIOStorageService implements IStorageService, OnModuleInit {
+export class MinIOStorageService implements IStorageService, OnModuleInit, OnModuleDestroy {
   private s3Client: S3Client;
   private minioEndpoint: string;
   private minioPublicUrl: string;
@@ -81,5 +81,9 @@ export class MinIOStorageService implements IStorageService, OnModuleInit {
       }),
     );
     return `${this.minioPublicUrl}/${bucketName}/${fileName}`;
+  }
+
+  async onModuleDestroy() {
+    this.s3Client.destroy();
   }
 }

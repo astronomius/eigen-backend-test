@@ -256,7 +256,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
         .expect(201);
 
       expect(res.body).toHaveProperty('id');
-      expect(res.body.status).toBe('DRAFT');
+      expect(res.body.status).toBe('DRAFT'); console.log("RES BODY ID:", res.body.id, "RES BODY:", res.body);
     });
 
     it('should allow ADMIN to delete any story bypass ownership', async () => {
@@ -341,7 +341,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
         .expect(201);
 
       storyId = res.body.id;
-      expect(res.body.status).toBe('DRAFT');
+      expect(res.body.status).toBe('DRAFT'); console.log("RES BODY ID:", res.body.id, "RES BODY:", res.body);
     });
 
     it('should reject reading/getting draft story detail for public/non-owner', async () => {
@@ -367,7 +367,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
         .expect(201);
 
       chapterId = res.body.id;
-      expect(res.body.status).toBe('DRAFT');
+      expect(res.body.status).toBe('DRAFT'); console.log("RES BODY ID:", res.body.id, "RES BODY:", res.body);
       expect(res.body.wordCount).toBe(12);
     });
 
@@ -413,6 +413,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
       const res = await request(app.getHttpServer())
         .post(`/story/${storyId}/chapter/${chapterId}/publish`)
         .set('Authorization', `Bearer ${writerToken}`)
+        .send({})
         .expect(200);
 
       expect(res.body.status).toBe('PUBLISHED');
@@ -506,6 +507,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
       await request(app.getHttpServer())
         .post(`/user/${userAId}/follow`)
         .set('Authorization', `Bearer ${userAToken}`)
+        .send({})
         .expect(400);
     });
 
@@ -514,6 +516,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
       const followRes = await request(app.getHttpServer())
         .post(`/user/${userBId}/follow`)
         .set('Authorization', `Bearer ${userAToken}`)
+        .send({})
         .expect(201);
 
       expect(followRes.body.isFollowing).toBe(true);
@@ -537,6 +540,7 @@ describe('Serialized Fiction Backend E2E Tests', () => {
       const followRes = await request(app.getHttpServer())
         .post(`/user/${userBId}/follow`)
         .set('Authorization', `Bearer ${userAToken}`)
+        .send({})
         .expect(201);
 
       expect(followRes.body.isFollowing).toBe(false);

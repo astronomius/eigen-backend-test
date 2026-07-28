@@ -1,11 +1,12 @@
 import { IStoryRepository } from '../ports/story.repository.interface';
-import { ISearchService } from '../ports/story-search.interface';
+import { IEventPublisher } from '@domain/core/events/event-publisher.interface';
 import { ICacheService } from '../../common/ports/cache.interface';
+import { randomUUID } from 'crypto';
 
 export class DeleteStoryUseCase {
   constructor(
     private readonly storyRepository: IStoryRepository,
-    private readonly searchService: ISearchService,
+    private readonly eventPublisher: IEventPublisher,
     private readonly cacheService: ICacheService,
   ) {}
 
@@ -25,7 +26,17 @@ export class DeleteStoryUseCase {
     }
 
     // Sync to search index (delete from search)
-    await this.searchService.deleteStory(storyId);
+    await this.eventPublisher.publish('search-indexing', 'search.story.deleted', {
+      eventType: 'search.story.deleted',
+      timestamp: new Date().toISOString(),
+      payload: {
+        id: storyId,
+      },
+      metadata: {
+        correlationId: randomUUID(),
+        producerId: 'DeleteStoryUseCase',
+      }
+    });
 
     // Evict story detail cache
     await this.cacheService.del(`story:detail:${storyId}`);

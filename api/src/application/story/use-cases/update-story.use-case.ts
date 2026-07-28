@@ -1,7 +1,8 @@
 import { IStoryRepository } from '../ports/story.repository.interface';
 import { Story, StoryStatus } from '@domain/story/story.entity';
-import { ISearchService } from '../ports/story-search.interface';
+import { IEventPublisher } from '@domain/core/events/event-publisher.interface';
 import { ICacheService } from '../../common/ports/cache.interface';
+import { randomUUID } from 'crypto';
 
 export interface UpdateStoryInput {
   title?: string;
@@ -16,7 +17,7 @@ export interface UpdateStoryInput {
 export class UpdateStoryUseCase {
   constructor(
     private readonly storyRepository: IStoryRepository,
-    private readonly searchService: ISearchService,
+    private readonly eventPublisher: IEventPublisher,
     private readonly cacheService: ICacheService,
   ) {}
 
@@ -64,8 +65,23 @@ export class UpdateStoryUseCase {
 
     const savedStory = await this.storyRepository.save(story);
     
-    // Sync to search index
-    await this.searchService.updateStory(savedStory);
+    await this.eventPublisher.publish('search-indexing', 'search.story.updated', {
+      eventType: 'search.story.updated',
+      timestamp: new Date().toISOString(),
+      payload: {
+        id: savedStory.id,
+        title: savedStory.title,
+        description: savedStory.description,
+        authorName: '', // Usually not updated here, or fetch author if needed by search
+        genres: savedStory.genres,
+        isMature: savedStory.isMature,
+        status: savedStory.status,
+      },
+      metadata: {
+        correlationId: randomUUID(),
+        producerId: 'UpdateStoryUseCase',
+      }
+    });
 
     // Evict story detail cache
     await this.cacheService.del(`story:detail:${storyId}`);

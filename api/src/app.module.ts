@@ -13,7 +13,8 @@ import { MeilisearchModule } from './modules/meilisearch/meilisearch.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { SecurityModule } from './modules/security/security.module';
 import { StorageModule } from './modules/storage/storage.module';
-
+import { MessagingModule } from './infra/messaging/messaging.module';
+import { NotificationModule } from './application/notification/notification.module';
 @Module({
   imports: [
     DbModule,
@@ -28,6 +29,8 @@ import { StorageModule } from './modules/storage/storage.module';
     RealtimeModule,
     SecurityModule,
     StorageModule,
+    MessagingModule,
+    NotificationModule,
   ],
   controllers: [AppController],
   providers: [AppService],

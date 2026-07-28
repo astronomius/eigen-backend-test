@@ -26,7 +26,8 @@ import { IChapterRepository } from '@application/story/ports/chapter.repository.
 import { IUserRepository } from '@application/user/ports/user.repository.interface';
 import { ISearchService } from '@application/story/ports/story-search.interface';
 import { ICacheService } from '@application/common/ports/cache.interface';
-import { IEventPublisher } from '@application/common/ports/event-publisher.interface';
+import { IEventPublisher, EVENT_PUBLISHER } from '@domain/core/events/event-publisher.interface';
+import { MessagingModule } from '@infra/messaging/messaging.module';
 
 // Use Cases
 import { CreateCommentUseCase } from '@application/comment/use-cases/create-comment.use-case';
@@ -55,6 +56,7 @@ import { GetStoryReadingProgressUseCase } from '@application/reading-progress/us
     MeilisearchModule,
     RedisModule,
     RealtimeModule,
+    MessagingModule,
     forwardRef(() => StoryModule),
   ],
   controllers: [
@@ -94,7 +96,7 @@ import { GetStoryReadingProgressUseCase } from '@application/reading-progress/us
         'IStoryRepository',
         'IChapterRepository',
         'IUserRepository',
-        'IEventPublisher',
+        EVENT_PUBLISHER,
       ],
     },
     {
@@ -124,7 +126,6 @@ import { GetStoryReadingProgressUseCase } from '@application/reading-progress/us
         voteRepo: IVoteRepository,
         storyRepo: IStoryRepository,
         userRepo: IUserRepository,
-        searchService: ISearchService,
         cacheService: ICacheService,
         eventPublisher: IEventPublisher,
       ) =>
@@ -132,7 +133,6 @@ import { GetStoryReadingProgressUseCase } from '@application/reading-progress/us
           voteRepo,
           storyRepo,
           userRepo,
-          searchService,
           cacheService,
           eventPublisher,
         ),
@@ -140,9 +140,8 @@ import { GetStoryReadingProgressUseCase } from '@application/reading-progress/us
         'IVoteRepository',
         'IStoryRepository',
         'IUserRepository',
-        'ISearchService',
         'ICacheService',
-        'IEventPublisher',
+        EVENT_PUBLISHER,
       ],
     },
     {
@@ -150,20 +149,20 @@ import { GetStoryReadingProgressUseCase } from '@application/reading-progress/us
       useFactory: (
         voteRepo: IVoteRepository,
         storyRepo: IStoryRepository,
-        searchService: ISearchService,
         cacheService: ICacheService,
+        eventPublisher: IEventPublisher,
       ) =>
         new RemoveVoteUseCase(
           voteRepo,
           storyRepo,
-          searchService,
           cacheService,
+          eventPublisher,
         ),
       inject: [
         'IVoteRepository',
         'IStoryRepository',
-        'ISearchService',
         'ICacheService',
+        EVENT_PUBLISHER,
       ],
     },
     {

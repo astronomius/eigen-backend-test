@@ -30,4 +30,8 @@ export class RedisCacheService implements ICacheService {
   async del(key: string): Promise<void> {
     await this.redis.del(key);
   }
+
+  async zincrby(key: string, increment: number, member: string): Promise<void> {
+    await this.redis.zincrby(key, increment, member);
+  }
 }

@@ -9,10 +9,11 @@ import { DbModule } from '@infra/persistence/drizzle/drizzle.module';
 import { RedisModule } from '../redis/redis.module';
 import { RealtimeModule } from '../realtime/realtime.module';
 import { ICacheService } from '@application/common/ports/cache.interface';
-import { IEventPublisher } from '@application/common/ports/event-publisher.interface';
+import { IEventPublisher, EVENT_PUBLISHER } from '@domain/core/events/event-publisher.interface';
+import { MessagingModule } from '@infra/messaging/messaging.module';
 
 @Module({
-  imports: [DbModule, RedisModule, forwardRef(() => RealtimeModule)],
+  imports: [DbModule, RedisModule, MessagingModule, forwardRef(() => RealtimeModule)],
   controllers: [UserController],
   providers: [
     {
@@ -38,7 +39,7 @@ import { IEventPublisher } from '@application/common/ports/event-publisher.inter
         cacheService: ICacheService,
         eventPublisher: IEventPublisher,
       ) => new ToggleFollowUseCase(userRepo, cacheService, eventPublisher),
-      inject: ['IUserRepository', 'ICacheService', 'IEventPublisher'],
+      inject: ['IUserRepository', 'ICacheService', EVENT_PUBLISHER],
     },
   ],
   exports: [

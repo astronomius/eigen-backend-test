@@ -2,7 +2,8 @@ import { IStoryRepository } from '../ports/story.repository.interface';
 import { IChapterRepository } from '../ports/chapter.repository.interface';
 import { IUserRepository } from '../../user/ports/user.repository.interface';
 import { ICacheService } from '../../common/ports/cache.interface';
-import { IEventPublisher } from '../../common/ports/event-publisher.interface';
+import { IEventPublisher } from '@domain/core/events/event-publisher.interface';
+import { randomUUID } from 'crypto';
 import { Chapter } from '@domain/story/chapter.entity';
 
 export class PublishChapterUseCase {
@@ -47,14 +48,21 @@ export class PublishChapterUseCase {
     // Fetch followers
     const followerIds = await this.userRepository.getFollowerIds(story.authorId);
 
-    // Publish event
-    await this.eventPublisher.publishNewChapter({
-      storyId,
-      storyTitle: story.title,
-      chapterId,
-      chapterTitle: chapter.title,
-      authorName,
-      followerIds,
+    await this.eventPublisher.publish('notifications', 'notification.chapter.published', {
+      eventType: 'notification.chapter.published',
+      timestamp: new Date().toISOString(),
+      payload: {
+        storyId,
+        storyTitle: story.title,
+        chapterId,
+        chapterTitle: chapter.title,
+        authorName,
+        followerIds,
+      },
+      metadata: {
+        correlationId: randomUUID(),
+        producerId: 'PublishChapterUseCase',
+      }
     });
 
     return savedChapter;

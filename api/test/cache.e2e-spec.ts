@@ -135,6 +135,7 @@ describe('Caching Feature (e2e)', () => {
       await request(app.getHttpServer())
         .post(`/story/${storyId}/chapter/${chapterId}/publish`)
         .set('Authorization', `Bearer ${writerToken}`)
+        .send({})
         .expect(200);
     });
 
@@ -271,6 +272,7 @@ describe('Caching Feature (e2e)', () => {
       await request(app.getHttpServer())
         .post(`/story/${storyId}/chapter/${ch2Id}/publish`)
         .set('Authorization', `Bearer ${writerToken}`)
+        .send({})
         .expect(200);
 
       // Query detail should hit DB

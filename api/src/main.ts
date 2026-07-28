@@ -41,6 +41,8 @@ async function bootstrap() {
   app.useWebSocketAdapter(new IoAdapter(app));
 
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
+  
+  app.enableShutdownHooks();
 
   const config = new DocumentBuilder()
     .setTitle('Serialized Fiction Backend API')

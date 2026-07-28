@@ -24,6 +24,13 @@ export const chapterStatusEnum = pgEnum('chapter_status', [
   'DRAFT',
   'PUBLISHED',
 ]);
+export const notificationTypeEnum = pgEnum('notification_type', [
+  'NEW_CHAPTER',
+  'NEW_VOTE',
+  'NEW_COMMENT',
+  'NEW_FOLLOWER',
+  'COMMENT_REPLY',
+]);
 
 // Tables
 export const users = pgTable('users', {
@@ -194,6 +201,20 @@ export const readingProgress = pgTable(
   }),
 );
 
+export const notifications = pgTable('notifications', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  userId: uuid('user_id')
+    .references(() => users.id, { onDelete: 'cascade' })
+    .notNull(),
+  type: notificationTypeEnum('type').notNull(),
+  title: varchar('title', { length: 255 }).notNull(),
+  body: text('body').notNull(),
+  referenceId: uuid('reference_id').notNull(),
+  referenceType: varchar('reference_type', { length: 50 }).notNull(), // 'story' | 'chapter' | 'comment' | 'user'
+  isRead: boolean('is_read').default(false).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   stories: many(stories),
@@ -203,6 +224,7 @@ export const usersRelations = relations(users, ({ many }) => ({
   votes: many(votes),
   readingLists: many(readingLists),
   readingProgress: many(readingProgress),
+  notifications: many(notifications),
 }));
 
 export const storiesRelations = relations(stories, ({ one, many }) => ({
@@ -311,3 +333,10 @@ export const readingProgressRelations = relations(
     }),
   }),
 );
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
+  }),
+}));

@@ -52,6 +52,17 @@ services:
       minio:
         condition: service_started
 
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    ports:
+      - '5672:5672'
+      - '15672:15672'
+    environment:
+      - RABBITMQ_DEFAULT_USER=eigen_user
+      - RABBITMQ_DEFAULT_PASS=eigen_password
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+
   meilisearch:
     image: getmeili/meilisearch:v1.9
     ports:
@@ -79,3 +90,4 @@ volumes:
   redis_data:
   meili_data:
   minio_data:
+  rabbitmq_data:

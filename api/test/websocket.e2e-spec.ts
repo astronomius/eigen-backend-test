@@ -193,6 +193,7 @@ describe('WebSocket Gateway (e2e)', () => {
     await request(app.getHttpServer())
       .post(`/story/${storyId}/chapter/${chapterId}/publish`)
       .set('Authorization', `Bearer ${writerToken}`)
+      .send({})
       .expect(200);
   });
 

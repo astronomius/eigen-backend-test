@@ -26,9 +26,9 @@ import { IUserRepository } from '@application/user/ports/user.repository.interfa
 import { IVoteRepository } from '@application/vote/ports/vote.repository.interface';
 import { IReadingListRepository } from '@application/reading-list/ports/reading-list.repository.interface';
 import { IReadingProgressRepository } from '@application/reading-progress/ports/reading-progress.repository.interface';
-import { ISearchService } from '@application/story/ports/story-search.interface';
 import { ICacheService } from '@application/common/ports/cache.interface';
-import { IEventPublisher } from '@application/common/ports/event-publisher.interface';
+import { IEventPublisher, EVENT_PUBLISHER } from '@domain/core/events/event-publisher.interface';
+import { MessagingModule } from '@infra/messaging/messaging.module';
 
 @Module({
   imports: [
@@ -38,6 +38,7 @@ import { IEventPublisher } from '@application/common/ports/event-publisher.inter
     RedisModule,
     RealtimeModule,
     AuthModule,
+    MessagingModule,
     forwardRef(() => SocialModule),
   ],
   controllers: [StoryController],
@@ -55,27 +56,27 @@ import { IEventPublisher } from '@application/common/ports/event-publisher.inter
       useFactory: (
         storyRepo: IStoryRepository,
         userRepo: IUserRepository,
-        searchService: ISearchService,
-      ) => new CreateStoryUseCase(storyRepo, userRepo, searchService),
-      inject: ['IStoryRepository', 'IUserRepository', 'ISearchService'],
+        eventPublisher: IEventPublisher,
+      ) => new CreateStoryUseCase(storyRepo, userRepo, eventPublisher),
+      inject: ['IStoryRepository', 'IUserRepository', EVENT_PUBLISHER],
     },
     {
       provide: UpdateStoryUseCase,
       useFactory: (
         storyRepo: IStoryRepository,
-        searchService: ISearchService,
+        eventPublisher: IEventPublisher,
         cacheService: ICacheService,
-      ) => new UpdateStoryUseCase(storyRepo, searchService, cacheService),
-      inject: ['IStoryRepository', 'ISearchService', 'ICacheService'],
+      ) => new UpdateStoryUseCase(storyRepo, eventPublisher, cacheService),
+      inject: ['IStoryRepository', EVENT_PUBLISHER, 'ICacheService'],
     },
     {
       provide: DeleteStoryUseCase,
       useFactory: (
         storyRepo: IStoryRepository,
-        searchService: ISearchService,
+        eventPublisher: IEventPublisher,
         cacheService: ICacheService,
-      ) => new DeleteStoryUseCase(storyRepo, searchService, cacheService),
-      inject: ['IStoryRepository', 'ISearchService', 'ICacheService'],
+      ) => new DeleteStoryUseCase(storyRepo, eventPublisher, cacheService),
+      inject: ['IStoryRepository', EVENT_PUBLISHER, 'ICacheService'],
     },
     {
       provide: BrowseStoriesUseCase,
@@ -146,7 +147,7 @@ import { IEventPublisher } from '@application/common/ports/event-publisher.inter
         'IChapterRepository',
         'IUserRepository',
         'ICacheService',
-        'IEventPublisher',
+        EVENT_PUBLISHER,
       ],
     },
     {
@@ -155,11 +156,13 @@ import { IEventPublisher } from '@application/common/ports/event-publisher.inter
         storyRepo: IStoryRepository,
         chapterRepo: IChapterRepository,
         progressRepo: IReadingProgressRepository,
-      ) => new ReadChapterUseCase(storyRepo, chapterRepo, progressRepo),
+        eventPublisher: IEventPublisher,
+      ) => new ReadChapterUseCase(storyRepo, chapterRepo, progressRepo, eventPublisher),
       inject: [
         'IStoryRepository',
         'IChapterRepository',
         'IReadingProgressRepository',
+        EVENT_PUBLISHER,
       ],
     },
   ],

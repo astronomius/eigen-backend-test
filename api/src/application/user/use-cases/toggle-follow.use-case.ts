@@ -1,7 +1,8 @@
 import { IUserRepository } from '../ports/user.repository.interface';
 import { Follow } from '@domain/user/follow.entity';
 import { ICacheService } from '../../common/ports/cache.interface';
-import { IEventPublisher } from '../../common/ports/event-publisher.interface';
+import { IEventPublisher } from '@domain/core/events/event-publisher.interface';
+import { randomUUID } from 'crypto';
 
 export class ToggleFollowUseCase {
   constructor(
@@ -52,10 +53,16 @@ export class ToggleFollowUseCase {
       const followCounts = await this.userRepository.getFollowCounts(followingId);
 
       // Emit new-follower event
-      await this.eventPublisher.publishNewFollower(followingId, {
-        followerId,
-        followerUsername: follower.username,
-        followersCount: followCounts.followers,
+      await this.eventPublisher.publish('notifications', 'notification.user.followed', {
+        eventType: 'notification.user.followed',
+        timestamp: new Date().toISOString(),
+        payload: {
+          followingId,
+          followerId,
+          followerUsername: follower.username,
+          followersCount: followCounts.followers,
+        },
+        metadata: { correlationId: randomUUID(), producerId: 'ToggleFollowUseCase' }
       });
     }
 

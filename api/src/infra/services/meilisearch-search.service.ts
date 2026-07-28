@@ -21,17 +21,21 @@ export class MeilisearchSearchService implements ISearchService, OnModuleInit {
 
   async onModuleInit() {
     try {
-      await this.client.createIndex('stories', { primaryKey: 'id' });
-    } catch {
-      // Index may already exist, ignore error
-    }
-    const index = this.client.index('stories');
+      try {
+        await this.client.createIndex('stories', { primaryKey: 'id' });
+      } catch {
+        // Index may already exist, ignore error
+      }
+      const index = this.client.index('stories');
 
-    await index.updateSettings({
-      searchableAttributes: ['title', 'description', 'authorName'],
-      filterableAttributes: ['genres', 'status', 'authorId'],
-      sortableAttributes: ['voteCount', 'viewCount', 'createdAt'],
-    });
+      await index.updateSettings({
+        searchableAttributes: ['title', 'description', 'authorName'],
+        filterableAttributes: ['genres', 'status', 'authorId'],
+        sortableAttributes: ['voteCount', 'viewCount', 'createdAt'],
+      });
+    } catch (error) {
+      console.warn('Failed to initialize Meilisearch client during module init:', error);
+    }
   }
 
   private async mapStoryToDoc(story: Story) {

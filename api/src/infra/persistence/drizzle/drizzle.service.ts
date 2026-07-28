@@ -20,7 +20,7 @@ export class DbService implements OnModuleInit, OnModuleDestroy {
 
   async onModuleDestroy() {
     if (this.sql) {
-      await this.sql.end();
+      await this.sql.end({ timeout: 5 });
     }
   }
 }

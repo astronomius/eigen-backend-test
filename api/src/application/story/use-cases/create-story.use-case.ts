@@ -1,6 +1,6 @@
 import { IStoryRepository } from '../ports/story.repository.interface';
 import { IUserRepository } from '../../user/ports/user.repository.interface';
-import { ISearchService } from '../ports/story-search.interface';
+import { IEventPublisher } from '@domain/core/events/event-publisher.interface';
 import { Story } from '@domain/story/story.entity';
 import { randomUUID } from 'crypto';
 
@@ -18,7 +18,7 @@ export class CreateStoryUseCase {
   constructor(
     private readonly storyRepository: IStoryRepository,
     private readonly userRepository: IUserRepository,
-    private readonly searchService: ISearchService,
+    private readonly eventPublisher: IEventPublisher,
   ) {}
 
   async execute(input: CreateStoryInput): Promise<Story> {
@@ -60,7 +60,23 @@ export class CreateStoryUseCase {
     );
 
     const savedStory = await this.storyRepository.save(story);
-    await this.searchService.indexStory(savedStory);
+    await this.eventPublisher.publish('search-indexing', 'search.story.created', {
+      eventType: 'search.story.created',
+      timestamp: new Date().toISOString(),
+      payload: {
+        id: savedStory.id,
+        title: savedStory.title,
+        description: savedStory.description,
+        authorName: author.username,
+        genres: savedStory.genres,
+        isMature: savedStory.isMature,
+        status: savedStory.status,
+      },
+      metadata: {
+        correlationId: randomUUID(),
+        producerId: 'CreateStoryUseCase',
+      }
+    });
     return savedStory;
   }
 }

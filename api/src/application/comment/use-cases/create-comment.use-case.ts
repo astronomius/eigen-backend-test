@@ -2,7 +2,7 @@ import { ICommentRepository } from '../ports/comment.repository.interface';
 import { IStoryRepository } from '@application/story/ports/story.repository.interface';
 import { IChapterRepository } from '@application/story/ports/chapter.repository.interface';
 import { IUserRepository } from '../../user/ports/user.repository.interface';
-import { IEventPublisher } from '../../common/ports/event-publisher.interface';
+import { IEventPublisher } from '@domain/core/events/event-publisher.interface';
 import { Comment } from '@domain/comment/comment.entity';
 import { randomUUID } from 'crypto';
 
@@ -81,12 +81,29 @@ export class CreateCommentUseCase {
     const commenter = await this.userRepository.findById(input.userId);
     const username = commenter ? commenter.username : 'Unknown';
 
-    // Publish live notification
-    await this.eventPublisher.publishNewComment(input.chapterId, {
-      id: savedComment.id,
-      content: savedComment.content,
-      username,
-      createdAt: savedComment.createdAt,
+    // Publish events
+    await this.eventPublisher.publish('analytics', 'analytics.event.commented', {
+      eventType: 'analytics.event.commented',
+      timestamp: new Date().toISOString(),
+      payload: { storyId: input.storyId },
+      metadata: { correlationId: randomUUID(), producerId: 'CreateCommentUseCase' }
+    });
+
+    await this.eventPublisher.publish('notifications', 'notification.chapter.commented', {
+      eventType: 'notification.chapter.commented',
+      timestamp: new Date().toISOString(),
+      payload: {
+        id: savedComment.id,
+        chapterId: input.chapterId,
+        content: savedComment.content,
+        username,
+        createdAt: savedComment.createdAt.toISOString(),
+        authorId: story.authorId,
+      },
+      metadata: {
+        correlationId: randomUUID(),
+        producerId: 'CreateCommentUseCase',
+      }
     });
 
     return savedComment;

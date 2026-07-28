@@ -11,6 +11,6 @@ import { AuthModule } from '../auth/auth.module';
       useExisting: WebSocketGatewayImpl,
     },
   ],
-  exports: ['IEventPublisher'],
+  exports: ['IEventPublisher', WebSocketGatewayImpl],
 })
 export class RealtimeModule {}
