@@ -42,6 +42,7 @@ services:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
       MINIO_PUBLIC_URL: http://127.0.0.1:9000
+      RABBITMQ_URI: amqp://eigen_user:eigen_password@rabbitmq:5672
     depends_on:
       db:
         condition: service_healthy
@@ -50,6 +51,8 @@ services:
       meilisearch:
         condition: service_started
       minio:
+        condition: service_started
+      rabbitmq:
         condition: service_started
 
   rabbitmq:

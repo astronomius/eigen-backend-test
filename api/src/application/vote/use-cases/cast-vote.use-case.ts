@@ -45,15 +45,7 @@ export class CastVoteUseCase {
       await this.eventPublisher.publish('search-indexing', 'search.story.updated', {
         eventType: 'search.story.updated',
         timestamp: new Date().toISOString(),
-        payload: {
-          id: updatedStory.id,
-          title: updatedStory.title,
-          description: updatedStory.description,
-          authorName: '', // Usually omitted or fetched separately
-          genres: updatedStory.genres,
-          isMature: updatedStory.isMature,
-          status: updatedStory.status,
-        },
+        payload: updatedStory,
         metadata: { correlationId: randomUUID(), producerId: 'CastVoteUseCase' }
       });
 

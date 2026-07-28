@@ -63,15 +63,7 @@ export class CreateStoryUseCase {
     await this.eventPublisher.publish('search-indexing', 'search.story.created', {
       eventType: 'search.story.created',
       timestamp: new Date().toISOString(),
-      payload: {
-        id: savedStory.id,
-        title: savedStory.title,
-        description: savedStory.description,
-        authorName: author.username,
-        genres: savedStory.genres,
-        isMature: savedStory.isMature,
-        status: savedStory.status,
-      },
+      payload: savedStory,
       metadata: {
         correlationId: randomUUID(),
         producerId: 'CreateStoryUseCase',

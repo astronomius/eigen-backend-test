@@ -41,6 +41,7 @@ export class MeilisearchSearchService implements ISearchService, OnModuleInit {
   private async mapStoryToDoc(story: Story) {
     const author = await this.userRepository.findById(story.authorId);
     const authorName = author ? (author.displayName || author.username) : 'Unknown';
+    const createdAtTime = story.createdAt instanceof Date ? story.createdAt.getTime() : new Date(story.createdAt).getTime();
     return {
       id: story.id,
       title: story.title,
@@ -51,7 +52,7 @@ export class MeilisearchSearchService implements ISearchService, OnModuleInit {
       status: story.status,
       voteCount: story.voteCount,
       viewCount: story.viewCount,
-      createdAt: story.createdAt.getTime(),
+      createdAt: createdAtTime,
     };
   }
 

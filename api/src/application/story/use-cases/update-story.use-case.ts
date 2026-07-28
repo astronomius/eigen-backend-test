@@ -68,15 +68,7 @@ export class UpdateStoryUseCase {
     await this.eventPublisher.publish('search-indexing', 'search.story.updated', {
       eventType: 'search.story.updated',
       timestamp: new Date().toISOString(),
-      payload: {
-        id: savedStory.id,
-        title: savedStory.title,
-        description: savedStory.description,
-        authorName: '', // Usually not updated here, or fetch author if needed by search
-        genres: savedStory.genres,
-        isMature: savedStory.isMature,
-        status: savedStory.status,
-      },
+      payload: savedStory,
       metadata: {
         correlationId: randomUUID(),
         producerId: 'UpdateStoryUseCase',

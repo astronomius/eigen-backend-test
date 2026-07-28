@@ -1,4 +1,4 @@
-import { Controller, Get, Param, Patch, Query, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Patch, Query, Req, UseGuards, ForbiddenException } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { GetNotificationsUseCase } from '../../application/notification/use-cases/get-notifications.use-case';
 import { GetUnreadNotificationCountUseCase } from '../../application/notification/use-cases/get-unread-notification-count.use-case';
@@ -44,9 +44,16 @@ export class NotificationController {
   @ApiOperation({ summary: 'Mark a notification as read' })
   @ApiResponse({ status: 200, description: 'Notification marked as read' })
   async markAsRead(@Req() req: any, @Param('id') notificationId: string) {
-    const userId = req.user.id;
-    await this.markReadUseCase.execute(userId, notificationId);
-    return { success: true };
+    try {
+      const userId = req.user.id;
+      await this.markReadUseCase.execute(userId, notificationId);
+      return { success: true };
+    } catch (error: any) {
+      if (error.message === 'Notification not found') {
+        throw new ForbiddenException('Notification not found or access denied');
+      }
+      throw error;
+    }
   }
 
   @Patch('read-all')
