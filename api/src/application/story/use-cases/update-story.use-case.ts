@@ -23,6 +23,7 @@ export class UpdateStoryUseCase {
 
   async execute(
     userId: string,
+    userRole: string,
     storyId: string,
     input: UpdateStoryInput,
   ): Promise<Story> {
@@ -31,7 +32,8 @@ export class UpdateStoryUseCase {
       throw new Error('Story not found');
     }
 
-    if (!story.isOwnedBy(userId)) {
+    const isAdmin = userRole === 'ADMIN';
+    if (!story.isOwnedBy(userId) && !isAdmin) {
       throw new Error('You do not own this story');
     }
 

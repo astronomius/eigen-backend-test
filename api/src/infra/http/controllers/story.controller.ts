@@ -1,3 +1,4 @@
+import { RateLimit } from '../../security/rate-limit.decorator';
 import {
   Controller,
   Get,
@@ -35,6 +36,8 @@ import { AddChapterUseCase } from '@application/story/use-cases/add-chapter.use-
 import { EditChapterUseCase } from '@application/story/use-cases/edit-chapter.use-case';
 import { PublishChapterUseCase } from '@application/story/use-cases/publish-chapter.use-case';
 import { ReadChapterUseCase } from '@application/story/use-cases/read-chapter.use-case';
+import { ListChaptersUseCase } from '@application/story/use-cases/list-chapters.use-case';
+import { GetTrendingStoriesUseCase } from '@application/story/use-cases/get-trending-stories.use-case';
 import {
   CreateStoryDto,
   UpdateStoryDto,
@@ -48,6 +51,7 @@ import { Roles } from '../guards/roles.decorator';
 
 @ApiTags('Stories')
 @Controller('story')
+@RateLimit({ tier: 'READ' })
 export class StoryController {
   constructor(
     private readonly createStoryUseCase: CreateStoryUseCase,
@@ -59,6 +63,8 @@ export class StoryController {
     private readonly editChapterUseCase: EditChapterUseCase,
     private readonly publishChapterUseCase: PublishChapterUseCase,
     private readonly readChapterUseCase: ReadChapterUseCase,
+    private readonly listChaptersUseCase: ListChaptersUseCase,
+    private readonly getTrendingStoriesUseCase: GetTrendingStoriesUseCase,
     @Inject('ISearchService')
     private readonly searchService: ISearchService,
     @Inject('ITokenService')
@@ -79,6 +85,8 @@ export class StoryController {
   }
 
   @Post()
+  @RateLimit({ tier: 'WRITE' })
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('WRITER', 'ADMIN')
   @ApiBearerAuth()
@@ -97,6 +105,7 @@ export class StoryController {
   }
 
   @Patch(':id')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('WRITER', 'ADMIN')
   @ApiBearerAuth()
@@ -108,7 +117,7 @@ export class StoryController {
     @Body() dto: UpdateStoryDto,
   ) {
     try {
-      const story = await this.updateStoryUseCase.execute(req.user.id, id, dto);
+      const story = await this.updateStoryUseCase.execute(req.user.id, req.user.role, id, dto);
       return story;
     } catch (error: any) {
       if (error.message.includes('not found'))
@@ -120,6 +129,7 @@ export class StoryController {
   }
 
   @Delete(':id')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('WRITER', 'ADMIN')
   @ApiBearerAuth()
@@ -188,6 +198,14 @@ export class StoryController {
     };
   }
 
+  @Get('trending')
+  @ApiOperation({ summary: 'Get trending stories' })
+  @ApiResponse({ status: 200, description: 'List of trending stories' })
+  async getTrendingStories(@Query('limit') limit?: string) {
+    const limitNum = Number(limit) || 10;
+    return await this.getTrendingStoriesUseCase.execute(limitNum);
+  }
+
   @Get(':id')
 
   @ApiOperation({ summary: 'Get story details and chapter list' })
@@ -201,7 +219,23 @@ export class StoryController {
     }
   }
 
+  @Get(':id/chapter')
+  @ApiOperation({ summary: 'List chapters of a story' })
+  @ApiResponse({ status: 200, description: 'List of chapters' })
+  async listChapters(@Req() req: any, @Param('id') storyId: string) {
+    try {
+      const userId = await this.getOptionalUserId(req);
+      const chapters = await this.listChaptersUseCase.execute(userId, storyId);
+      return chapters;
+    } catch (error: any) {
+      if (error.message.includes('not found'))
+        throw new NotFoundException(error.message);
+      throw new BadRequestException(error.message);
+    }
+  }
+
   @Post(':id/chapter')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('WRITER', 'ADMIN')
   @ApiBearerAuth()
@@ -229,6 +263,7 @@ export class StoryController {
   }
 
   @Patch(':id/chapter/:chapterId')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('WRITER', 'ADMIN')
   @ApiBearerAuth()
@@ -258,6 +293,7 @@ export class StoryController {
   }
 
   @Post(':id/chapter/:chapterId/publish')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('WRITER', 'ADMIN')
   @ApiBearerAuth()

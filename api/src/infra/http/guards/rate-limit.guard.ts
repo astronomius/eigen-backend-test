@@ -5,6 +5,7 @@ import {
   HttpException,
   HttpStatus,
   Inject,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { randomUUID } from 'crypto';
@@ -55,7 +56,8 @@ export class RateLimitGuard implements CanActivate {
               request.user = user;
             }
           } catch (err) {
-            // Ignore error, fall back to IP rate limiting, do not throw 401
+            console.error('RateLimitGuard token verification failed:', err.message);
+            throw new UnauthorizedException('Invalid or expired token');
           }
         }
       }

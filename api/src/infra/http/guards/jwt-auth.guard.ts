@@ -22,7 +22,13 @@ export class JwtAuthGuard implements CanActivate {
 
     const token = parts[1];
     try {
-      const secret = process.env.JWT_SECRET || 'supersecret';
+      let secret = process.env.JWT_SECRET;
+      if (!secret) {
+        if (process.env.NODE_ENV === 'production') {
+          throw new UnauthorizedException('JWT_SECRET is not configured');
+        }
+        secret = 'supersecret';
+      }
       const payload = jwt.verify(token, secret) as any;
       request.user = {
         id: payload.sub,
