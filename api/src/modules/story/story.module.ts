@@ -9,6 +9,8 @@ import { AddChapterUseCase } from '@application/story/use-cases/add-chapter.use-
 import { EditChapterUseCase } from '@application/story/use-cases/edit-chapter.use-case';
 import { PublishChapterUseCase } from '@application/story/use-cases/publish-chapter.use-case';
 import { ReadChapterUseCase } from '@application/story/use-cases/read-chapter.use-case';
+import { ListChaptersUseCase } from '@application/story/use-cases/list-chapters.use-case';
+import { GetTrendingStoriesUseCase } from '@application/story/use-cases/get-trending-stories.use-case';
 import { DrizzleStoryRepository } from '@infra/persistence/drizzle/repositories/drizzle-story.repository';
 import { DrizzleChapterRepository } from '@infra/persistence/drizzle/repositories/drizzle-chapter.repository';
 import { UserModule } from '../user/user.module';
@@ -107,6 +109,20 @@ import { MessagingModule } from '@infra/messaging/messaging.module';
         'IReadingListRepository',
         'ICacheService',
       ],
+    },
+    {
+      provide: ListChaptersUseCase,
+      useFactory: (
+        storyRepo: IStoryRepository,
+        chapterRepo: IChapterRepository,
+      ) => new ListChaptersUseCase(storyRepo, chapterRepo),
+      inject: ['IStoryRepository', 'IChapterRepository'],
+    },
+    {
+      provide: GetTrendingStoriesUseCase,
+      useFactory: (storyRepo: IStoryRepository, cacheService: ICacheService) =>
+        new GetTrendingStoriesUseCase(storyRepo, cacheService),
+      inject: ['IStoryRepository', 'ICacheService'],
     },
     {
       provide: AddChapterUseCase,

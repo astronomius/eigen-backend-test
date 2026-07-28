@@ -3,4 +3,5 @@ export interface ICacheService {
   set<T>(key: string, value: T, ttlSeconds?: number): Promise<void>;
   del(key: string): Promise<void>;
   zincrby(key: string, increment: number, member: string): Promise<void>;
+  zrevrange(key: string, start: number, stop: number): Promise<string[]>;
 }

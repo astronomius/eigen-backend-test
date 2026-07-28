@@ -4,6 +4,7 @@ import { Genre } from '@domain/story/genre.entity';
 export interface IStoryRepository {
   save(story: Story): Promise<Story>;
   findById(id: string): Promise<Story | null>;
+  findManyByIds(ids: string[]): Promise<Story[]>;
   delete(id: string): Promise<void>;
   findAll(filters: {
     limit: number;

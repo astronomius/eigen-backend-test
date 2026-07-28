@@ -1,3 +1,4 @@
+import { RateLimit } from '../../security/rate-limit.decorator';
 import {
   Controller,
   Post,
@@ -16,6 +17,7 @@ import type { IStorageService } from '@application/common/ports/storage.interfac
 
 @ApiTags('Upload')
 @Controller('upload')
+@RateLimit({ tier: 'READ' })
 export class UploadController {
   constructor(
     @Inject('IStorageService')
@@ -23,6 +25,7 @@ export class UploadController {
   ) {}
 
   @Post('cover')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles('WRITER', 'ADMIN')
   @ApiBearerAuth()
@@ -33,6 +36,7 @@ export class UploadController {
   }
 
   @Post('avatar')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Upload user profile avatar' })

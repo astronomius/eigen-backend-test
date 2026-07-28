@@ -1,3 +1,4 @@
+import { RateLimit } from '../../security/rate-limit.decorator';
 import {
   Controller,
   Get,
@@ -24,6 +25,7 @@ import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 
 @ApiTags('Users')
 @Controller('user')
+@RateLimit({ tier: 'READ' })
 export class UserController {
   constructor(
     private readonly getProfileUseCase: GetProfileUseCase,
@@ -54,6 +56,7 @@ export class UserController {
   }
 
   @Patch('me')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update your own profile' })
@@ -78,6 +81,7 @@ export class UserController {
   }
 
   @Post(':id/follow')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Toggle follow/unfollow a user' })

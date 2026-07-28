@@ -48,6 +48,8 @@ export class CreateCommentUseCase {
     }
 
     let resolvedParentId: string | null = null;
+    let parentAuthorId: string | null = null;
+    
     if (input.parentId) {
       const parentComment = await this.commentRepository.findById(
         input.parentId,
@@ -58,6 +60,8 @@ export class CreateCommentUseCase {
       if (parentComment.chapterId !== input.chapterId) {
         throw new Error('Parent comment must belong to the same chapter');
       }
+
+      parentAuthorId = parentComment.userId;
 
       // AC 2.2: Nesting folding rule (limit depth <= 1)
       resolvedParentId = parentComment.parentId
@@ -105,6 +109,25 @@ export class CreateCommentUseCase {
         producerId: 'CreateCommentUseCase',
       }
     });
+
+    if (parentAuthorId && parentAuthorId !== input.userId) {
+      await this.eventPublisher.publish('notifications', 'notification.comment.replied', {
+        eventType: 'notification.comment.replied',
+        timestamp: new Date().toISOString(),
+        payload: {
+          id: savedComment.id,
+          chapterId: input.chapterId,
+          content: savedComment.content,
+          username,
+          createdAt: savedComment.createdAt.toISOString(),
+          parentAuthorId,
+        },
+        metadata: {
+          correlationId: randomUUID(),
+          producerId: 'CreateCommentUseCase',
+        }
+      });
+    }
 
     return savedComment;
   }

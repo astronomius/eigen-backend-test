@@ -34,4 +34,8 @@ export class RedisCacheService implements ICacheService {
   async zincrby(key: string, increment: number, member: string): Promise<void> {
     await this.redis.zincrby(key, increment, member);
   }
+
+  async zrevrange(key: string, start: number, stop: number): Promise<string[]> {
+    return this.redis.zrevrange(key, start, stop);
+  }
 }

@@ -141,6 +141,37 @@ export class NotificationConsumer {
 
   @RabbitSubscribe({
     exchange: 'notifications',
+    routingKey: 'notification.comment.replied',
+    queue: 'notification.new-reply',
+    queueOptions: {
+      deadLetterExchange: 'notifications.dlx',
+      deadLetterRoutingKey: 'notification.comment.replied',
+    },
+  })
+  public async handleCommentReplied(msg: DomainEvent<any>) {
+    this.logger.log(`Handling notification.comment.replied: ${msg.metadata?.correlationId}`);
+    try {
+      const { id, chapterId, content, username, createdAt, parentAuthorId } = msg.payload;
+      
+      const notification = Notification.create({
+        id: randomUUID(),
+        userId: parentAuthorId,
+        type: 'COMMENT_REPLY',
+        title: `New reply from ${username}`,
+        body: content,
+        referenceId: id,
+        referenceType: 'comment',
+      });
+
+      await this.notificationRepository.save(notification);
+    } catch (err) {
+      this.logger.error(`Error processing comment replied notification`, err);
+      throw err;
+    }
+  }
+
+  @RabbitSubscribe({
+    exchange: 'notifications',
     routingKey: 'notification.user.followed',
     queue: 'notification.new-follower',
     queueOptions: {

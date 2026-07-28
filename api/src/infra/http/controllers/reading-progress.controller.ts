@@ -1,3 +1,4 @@
+import { RateLimit } from '../../security/rate-limit.decorator';
 import {
   Controller,
   Get,
@@ -19,6 +20,7 @@ import { GetStoryReadingProgressUseCase } from '@application/reading-progress/us
 
 @ApiTags('Reading Progress')
 @Controller('reading-progress')
+@RateLimit({ tier: 'READ' })
 export class ReadingProgressController {
   constructor(
     private readonly getContinueReadingUseCase: GetContinueReadingUseCase,

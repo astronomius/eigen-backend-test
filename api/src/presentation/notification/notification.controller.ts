@@ -1,3 +1,4 @@
+import { RateLimit } from '../../infra/security/rate-limit.decorator';
 import { Controller, Get, Param, Patch, Query, Req, UseGuards, ForbiddenException } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation, ApiResponse } from '@nestjs/swagger';
 import { GetNotificationsUseCase } from '../../application/notification/use-cases/get-notifications.use-case';
@@ -11,6 +12,7 @@ import { NotificationDto } from '../../application/notification/dtos/notificatio
 @ApiBearerAuth()
 @UseGuards(JwtAuthGuard)
 @Controller('notifications')
+@RateLimit({ tier: 'READ' })
 export class NotificationController {
   constructor(
     private readonly getNotificationsUseCase: GetNotificationsUseCase,
@@ -41,6 +43,7 @@ export class NotificationController {
   }
 
   @Patch(':id/read')
+  @RateLimit({ tier: 'WRITE' })
   @ApiOperation({ summary: 'Mark a notification as read' })
   @ApiResponse({ status: 200, description: 'Notification marked as read' })
   async markAsRead(@Req() req: any, @Param('id') notificationId: string) {
@@ -57,6 +60,7 @@ export class NotificationController {
   }
 
   @Patch('read-all')
+  @RateLimit({ tier: 'WRITE' })
   @ApiOperation({ summary: 'Mark all notifications as read' })
   @ApiResponse({ status: 200, description: 'All notifications marked as read' })
   async markAllAsRead(@Req() req: any) {

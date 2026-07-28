@@ -1,3 +1,4 @@
+import { RateLimit } from '../../security/rate-limit.decorator';
 import {
   Controller,
   Get,
@@ -33,6 +34,8 @@ import {
 
 @ApiTags('Comments')
 @Controller()
+@RateLimit({ tier: 'READ' })
+@RateLimit({ tier: 'READ' })
 export class CommentController {
   constructor(
     private readonly createCommentUseCase: CreateCommentUseCase,
@@ -95,6 +98,7 @@ export class CommentController {
   }
 
   @Post('story/:storyId/chapter/:chapterId/comment')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a comment or reply on a chapter' })
@@ -124,6 +128,7 @@ export class CommentController {
   }
 
   @Patch('comment/:id')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Edit a comment' })
@@ -150,6 +155,7 @@ export class CommentController {
   }
 
   @Delete('comment/:id')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete a comment' })

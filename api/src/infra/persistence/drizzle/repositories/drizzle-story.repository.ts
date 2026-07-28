@@ -76,6 +76,37 @@ export class DrizzleStoryRepository implements IStoryRepository {
     return StoryMapper.toDomain(rows[0], genreSlugs);
   }
 
+  async findManyByIds(ids: string[]): Promise<Story[]> {
+    if (ids.length === 0) return [];
+    
+    const rows = await this.db.db
+      .select()
+      .from(stories)
+      .where(inArray(stories.id, ids));
+      
+    if (rows.length === 0) return [];
+
+    // Get genres for these stories
+    const allStoryGenres = await this.db.db
+      .select({
+        storyId: storyGenres.storyId,
+        slug: genres.slug,
+      })
+      .from(storyGenres)
+      .innerJoin(genres, eq(storyGenres.genreId, genres.id))
+      .where(inArray(storyGenres.storyId, ids));
+
+    const genresByStoryId: Record<string, string[]> = {};
+    for (const sg of allStoryGenres) {
+      if (!genresByStoryId[sg.storyId]) {
+        genresByStoryId[sg.storyId] = [];
+      }
+      genresByStoryId[sg.storyId].push(sg.slug);
+    }
+
+    return rows.map((row) => StoryMapper.toDomain(row, genresByStoryId[row.id] || []) as Story);
+  }
+
   async delete(id: string): Promise<void> {
     await this.db.db.delete(stories).where(eq(stories.id, id));
   }

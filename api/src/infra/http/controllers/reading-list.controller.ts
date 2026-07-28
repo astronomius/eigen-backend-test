@@ -1,3 +1,4 @@
+import { RateLimit } from '../../security/rate-limit.decorator';
 import {
   Controller,
   Get,
@@ -35,6 +36,8 @@ import {
 
 @ApiTags('Reading Lists')
 @Controller()
+@RateLimit({ tier: 'READ' })
+@RateLimit({ tier: 'READ' })
 export class ReadingListController {
   constructor(
     private readonly createReadingListUseCase: CreateReadingListUseCase,
@@ -65,6 +68,7 @@ export class ReadingListController {
   }
 
   @Post('reading-list')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Create a new reading list' })
@@ -86,6 +90,7 @@ export class ReadingListController {
   }
 
   @Patch('reading-list/:id')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Update a reading list name/visibility' })
@@ -116,6 +121,7 @@ export class ReadingListController {
   }
 
   @Delete('reading-list/:id')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Delete a reading list' })
@@ -137,6 +143,7 @@ export class ReadingListController {
   }
 
   @Post('reading-list/:id/story/:storyId')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @ApiBearerAuth()
@@ -164,6 +171,7 @@ export class ReadingListController {
   }
 
   @Delete('reading-list/:id/story/:storyId')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Remove a story from a reading list' })

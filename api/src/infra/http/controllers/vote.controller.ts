@@ -1,3 +1,4 @@
+import { RateLimit } from '../../security/rate-limit.decorator';
 import {
   Controller,
   Post,
@@ -20,6 +21,7 @@ import { RemoveVoteUseCase } from '@application/vote/use-cases/remove-vote.use-c
 
 @ApiTags('Votes')
 @Controller('story')
+@RateLimit({ tier: 'READ' })
 export class VoteController {
   constructor(
     private readonly castVoteUseCase: CastVoteUseCase,
@@ -27,6 +29,7 @@ export class VoteController {
   ) {}
 
   @Post(':id/vote')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Vote (star) a story' })
@@ -43,6 +46,7 @@ export class VoteController {
   }
 
   @Delete(':id/vote')
+  @RateLimit({ tier: 'WRITE' })
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Remove vote (unstar) from a story' })
